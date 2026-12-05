@@ -72,8 +72,8 @@ export async function fetchKoAggregatorData() {
     console.warn('[KO-Bridge] GitHub-Fallback fehlgeschlagen:', err2.message);
   }
 
-  // 3. Tertiär: Finnhub Live
-  console.warn('[KO-Bridge] 🔄 Keine Aggregator-Daten — wechsle zu Finnhub...');
+  // 3. Kein weiterer Fallback: Finnhub ist gesperrt (fail-closed), bis der
+  //    serverseitige Proxy freigegeben ist. Ergebnis: keine Marktdaten.
   return await fetchFinnhubMarketData();
 }
 
@@ -274,7 +274,7 @@ async function fetchFinnhubMarketData() {
   // Fail-closed: kein direkter Browseraufruf an Finnhub (Quote/Candles), bis
   // der serverseitige Proxy freigegeben ist. Ohne Aggregator- und Backup-Daten
   // gibt es keine Marktdaten.
-  console.warn('[KO-Bridge] Finnhub-Fallback gesperrt bis zur Freigabe des serverseitigen Proxys');
+  console.warn('[KO-Bridge] Keine Aggregator-Daten; Finnhub-Fallback gesperrt — keine Marktdaten verfügbar');
   return [];
 }
 
