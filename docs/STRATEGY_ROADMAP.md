@@ -2,6 +2,8 @@
 
 ## Aktueller Stand: v2.2.0-beta (26.07.2026)
 
+> **Hinweis (05.12.2026):** Historischer Stand vom 26.07.2026. Die Finnhub-Angaben darin sind überholt: Es gibt keinen Frontend-Schlüssel mehr, der alte Schlüssel ist widerrufen, alle Finnhub-Funktionen sind fail-closed (keine Daten, keine Ersatzwerte), bis der serverseitige Proxy freigegeben ist. Kein direkter Finnhub-Aufruf aus dem Browser und keine Mock-Daten als Ersatz.
+
 ---
 
 ## Strategische Entscheidungen (26.07.2026)
@@ -62,9 +64,9 @@
    - Datei: `backups/tr_backup_latest.json`
    - Sicherstellen, dass Datei existiert und öffentlich zugänglich
 
-3. **Alternative: Lokale Mock-Daten erweitern**
-   - Realistische Demo-Kandidaten (AAPL, MSFT, NVDA, etc.)
-   - Korrekte Preise via Finnhub Quote API
+3. ~~**Alternative: Lokale Mock-Daten erweitern**~~ — verworfen (05.12.2026): keine Mock-Daten als Ersatz für Marktdaten
+   - ~~Realistische Demo-Kandidaten (AAPL, MSFT, NVDA, etc.)~~
+   - ~~Korrekte Preise via Finnhub Quote API~~
    - Composite Scores aus Trend-Regime
 
 ### Akzeptanzkriterien
@@ -181,7 +183,7 @@
 
 | Service | Key | Status |
 |---------|-----|--------|
-| Finnhub | `d85nf39r01qitd92t67gd85nf39r01qitd92t680` | ✅ Aktiv |
+| Finnhub | kein Frontend-Schlüssel; nur serverseitig für den künftigen Proxy | 🔒 Gesperrt (fail-closed seit 05.12.2026) |
 | KO-Aggregator KV | Cloudflare Worker | ❌ Offline |
 | KO-Aggregator GitHub | `backups/tr_backup_latest.json` | ❌ Offline |
 | EZB FX | `eurofxref-daily.xml` | 🟡 Nicht integriert |

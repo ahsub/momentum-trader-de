@@ -6,15 +6,12 @@
 import { fetchKoAggregatorData } from './koAggregatorBridge';
 import { scoreWithUiq } from './uiqBridge';
 
-const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_KEY || '';
+import { DataUnavailableError, assertFinnhubOptionsAvailable } from './dataAvailability';
 
-async function fetchFinnhubOptions(symbol) {
-  if (!FINNHUB_KEY) return null;
-  try {
-    const res = await fetch(`https://finnhub.io/api/v1/stock/option-chain?symbol=${symbol}&token=${FINNHUB_KEY}`);
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) { return null; }
+// Optionsketten sind bis zur Freigabe des serverseitigen Proxys gesperrt (fail-closed).
+// Kein direkter Browseraufruf an Finnhub, keine Mock- oder Ersatzwerte.
+async function fetchFinnhubOptions() {
+  throw new DataUnavailableError();
 }
 
 // ─── FILTER ───────────────────────────────────────────────────────────────
@@ -33,6 +30,7 @@ export function filterWeeklyCandidates(tickers) {
 // ─── ENRICHMENT ───────────────────────────────────────────────────────────
 
 export async function screenWeeklyCandidates(uiq = null) {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterWeeklyCandidates(koData);
 

@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react'
-import { scanAllGaps, filterGaps, getMockGaps, DEFAULT_GAP_FILTER } from '../services/gapApiService.jsx'
+import { scanAllGaps, filterGaps, DEFAULT_GAP_FILTER } from '../services/gapApiService.jsx'
 import { RefreshCw, AlertTriangle, TrendingUp, TrendingDown, Activity, Filter, Play } from 'lucide-react'
 
 const DEFAULT_TICKERS = ['AAPL', 'TSLA', 'NVDA', 'AMD', 'META', 'PLTR', 'INTC', 'BA', 'MSFT', 'GOOGL']
@@ -39,9 +39,9 @@ export default function GapScanner() {
 
     } catch (err) {
       console.error('Scan error:', err)
-      setError('Fehler beim Scannen. Fallback auf Mock-Daten.')
-      setGaps(getMockGaps())
-      setUsingMock(true)
+      setError(err?.unavailable ? err.message : 'Fehler beim Scannen. Keine Daten verfügbar.')
+      setGaps([])
+      setUsingMock(false)
       setHasScanned(true)
     } finally {
       setLoading(false)

@@ -106,11 +106,10 @@ Tests       133 passed (133)
 
 ## 🔑 API Keys
 
-```
-VITE_FINNHUB_KEY=d85nf39r01qitd92t67gd85nf39r01qitd92t680
-```
+Finnhub: Seit 05.12.2026 gibt es keinen Frontend-Schlüssel mehr (`VITE_FINNHUB_KEY` entfernt, alter Schlüssel widerrufen). Alle Finnhub-Funktionen sind fail-closed, bis der serverseitige Proxy freigegeben ist; der neue Schlüssel wird nur serverseitig verwendet.
 
-Auch in Vercel Environment Variables gesetzt.
+Schlüssel werden nicht in Dokumentation oder Code eingetragen.
+Vorlage für die lokale Datei: `.env.example`.
 
 ---
 
