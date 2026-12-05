@@ -41,6 +41,14 @@ export default function LiquidityPanel({ symbol, strike, expiry, putCall, showSt
     );
   }
 
+  if (!optionLiq && !stockLiq) {
+    return (
+      <div className="bg-slate-800/50 rounded-xl p-4 text-xs text-slate-400">
+        Liquiditätsdaten nicht verfügbar. Die Datenquelle ist gesperrt, bis der serverseitige Proxy freigegeben ist.
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-4">
       {optionLiq && (

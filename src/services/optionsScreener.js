@@ -10,18 +10,12 @@ import {
   filterIronCondorCandidates
 } from './koAggregatorBridge';
 
-const FINNHUB_KEY = import.meta.env.VITE_FINNHUB_KEY || '';
+import { DataUnavailableError, assertFinnhubOptionsAvailable } from './dataAvailability';
 
-async function fetchFinnhubOptions(symbol) {
-  if (!FINNHUB_KEY) return null;
-  try {
-    const res = await fetch(`https://finnhub.io/api/v1/stock/option-chain?symbol=${symbol}&token=${FINNHUB_KEY}`);
-    if (!res.ok) return null;
-    return await res.json();
-  } catch (e) {
-    console.warn(`[Screener] Finnhub options failed for ${symbol}:`, e);
-    return null;
-  }
+// Optionsketten sind bis zur Freigabe des serverseitigen Proxys gesperrt (fail-closed).
+// Kein direkter Browseraufruf an Finnhub, keine Mock- oder Ersatzwerte.
+async function fetchFinnhubOptions() {
+  throw new DataUnavailableError();
 }
 
 function mockEnrich(symbol, price, strategy) {
@@ -40,6 +34,7 @@ function mockEnrich(symbol, price, strategy) {
 
 // ─── LEAP ───
 export async function screenLeapCandidates() {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterLeapCandidates(koData);
   const enriched = await Promise.all(preScreened.map(async (t) => {
@@ -73,6 +68,7 @@ export async function screenLeapCandidates() {
 
 // ─── PMCC ───
 export async function screenPmccCandidates() {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterPmccCandidates(koData);
   const enriched = await Promise.all(preScreened.map(async (t) => {
@@ -121,6 +117,7 @@ export function validatePmccWidthRule(pmcc) {
 
 // ─── ZEBRA ───
 export async function screenZebraCandidates() {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterZebraCandidates(koData);
   const enriched = await Promise.all(preScreened.map(async (t) => {
@@ -166,6 +163,7 @@ export async function screenZebraCandidates() {
 
 // ─── Put Diagonal ───
 export async function screenPutDiagonalCandidates() {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterPutDiagonalCandidates(koData);
   const enriched = await Promise.all(preScreened.map(async (t) => {
@@ -216,6 +214,7 @@ export async function screenPutDiagonalCandidates() {
 
 // ─── Collared LEAP ───
 export async function screenCollaredLeapCandidates() {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterCollaredLeapCandidates(koData);
   const enriched = await Promise.all(preScreened.map(async (t) => {
@@ -265,6 +264,7 @@ export async function screenCollaredLeapCandidates() {
 
 // ─── Iron Condor ───
 export async function screenIronCondorCandidates() {
+  assertFinnhubOptionsAvailable();
   const koData = await fetchKoAggregatorData();
   const preScreened = filterIronCondorCandidates(koData);
   const enriched = await Promise.all(preScreened.map(async (t) => {

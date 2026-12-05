@@ -181,7 +181,7 @@
 
 | Service | Key | Status |
 |---------|-----|--------|
-| Finnhub | `d85nf39r01qitd92t67gd85nf39r01qitd92t680` | ✅ Aktiv |
+| Finnhub | nicht im Repo (Vercel Env / .env.local) | ✅ Aktiv |
 | KO-Aggregator KV | Cloudflare Worker | ❌ Offline |
 | KO-Aggregator GitHub | `backups/tr_backup_latest.json` | ❌ Offline |
 | EZB FX | `eurofxref-daily.xml` | 🟡 Nicht integriert |

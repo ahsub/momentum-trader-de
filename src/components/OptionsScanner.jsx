@@ -125,6 +125,7 @@ export default function OptionsScanner() {
       }
     } catch (err) {
       console.error(err);
+      setResults([]);
       setError(err.message || 'Scan failed');
     } finally {
       setLoading(false);
