@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
 import { filterLeapCandidates, filterPmccCandidates } from '../services/koAggregatorBridge';
 
 const mockTickers = [
@@ -17,5 +17,41 @@ describe('KO Aggregator Bridge', () => {
   });
   it('excludes tickers below EMA200', () => {
     expect(filterLeapCandidates(mockTickers).find(r => r.symbol === 'META')).toBeUndefined();
+  });
+});
+
+// ─── Fail-closed: kein Finnhub-Fallback (Quote/Candles) ─────────────────────
+describe('KO Aggregator Bridge – fail-closed ohne Finnhub', () => {
+  const setup = async (fetchImpl) => {
+    vi.resetModules();
+    // Ein gesetzter Schlüssel darf keinen Finnhub-Aufruf mehr auslösen
+    // (der frühere Code rief Finnhub genau dann auf).
+    vi.stubEnv('VITE_FINNHUB_KEY', 'test-key-not-real');
+    const fetchMock = vi.fn(fetchImpl);
+    vi.stubGlobal('fetch', fetchMock);
+    const { fetchKoAggregatorData } = await import('../services/koAggregatorBridge');
+    return { fetchKoAggregatorData, fetchMock };
+  };
+
+  afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+
+  const expectNoFinnhub = (fetchMock) => {
+    const urls = fetchMock.mock.calls.map(([url]) => String(url));
+    expect(urls.some(u => u.includes('finnhub'))).toBe(false);
+    expect(urls).toHaveLength(2); // nur Primärquelle und GitHub-Backup
+  };
+
+  it('liefert [] und ruft Finnhub nicht auf, wenn beide Quellen fehlschlagen', async () => {
+    const { fetchKoAggregatorData, fetchMock } = await setup(() => Promise.reject(new Error('offline')));
+    await expect(fetchKoAggregatorData()).resolves.toEqual([]);
+    expectNoFinnhub(fetchMock);
+  });
+
+  it('liefert [] und ruft Finnhub nicht auf, wenn beide Quellen keine verwertbaren Daten haben', async () => {
+    const { fetchKoAggregatorData, fetchMock } = await setup(() =>
+      Promise.resolve({ ok: true, json: () => Promise.resolve({}) })
+    );
+    await expect(fetchKoAggregatorData()).resolves.toEqual([]);
+    expectNoFinnhub(fetchMock);
   });
 });
